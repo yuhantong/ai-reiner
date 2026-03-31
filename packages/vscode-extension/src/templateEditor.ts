@@ -1,0 +1,240 @@
+/**
+ * AI Reiner Template Editor
+ *
+ * Provides custom editor for Jinja2 templates
+ */
+
+import * as vscode from 'vscode';
+import fetch from 'node-fetch';
+
+export interface TemplateItem {
+    name: string;
+    description: string;
+    type: 'built-in' | 'custom';
+}
+
+export class TemplateEditorProvider {
+    private serverUrl: string;
+
+    constructor(serverUrl: string) {
+        this.serverUrl = serverUrl;
+    }
+
+    async listTemplates(): Promise<TemplateItem[]> {
+        try {
+            const response = await fetch(`${this.serverUrl}/api/v1/templates`);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            const templates: TemplateItem[] = [];
+
+            // Add built-in templates
+            for (const [name, info] of Object.entries(data.built_in || {})) {
+                templates.push({
+                    name,
+                    description: (info as any).description || '',
+                    type: 'built-in'
+                });
+            }
+
+            // Add custom templates
+            for (const [name, info] of Object.entries(data.custom || {})) {
+                templates.push({
+                    name,
+                    description: (info as any).description || '',
+                    type: 'custom'
+                });
+            }
+
+            return templates;
+        } catch (error: any) {
+            throw new Error(`Failed to list templates: ${error.message}`);
+        }
+    }
+
+    async getTemplate(name: string): Promise<{ content: string; description: string; type: string } | null> {
+        try {
+            const response = await fetch(`${this.serverUrl}/api/v1/templates/${name}`);
+            if (!response.ok) {
+                if (response.status === 404) {
+                    return null;
+                }
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            return await response.json();
+        } catch (error: any) {
+            throw new Error(`Failed to get template: ${error.message}`);
+        }
+    }
+
+    async saveTemplate(name: string, content: string, description: string): Promise<void> {
+        try {
+            const response = await fetch(`${this.serverUrl}/api/v1/templates/${name}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ content, description })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail || `HTTP ${response.status}`);
+            }
+        } catch (error: any) {
+            throw new Error(`Failed to save template: ${error.message}`);
+        }
+    }
+
+    async deleteTemplate(name: string): Promise<boolean> {
+        try {
+            const response = await fetch(`${this.serverUrl}/api/v1/templates/${name}`, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                if (response.status === 400 && error.detail?.includes('built-in')) {
+                    vscode.window.showWarningMessage('Cannot delete built-in templates');
+                    return false;
+                }
+                throw new Error(error.detail || `HTTP ${response.status}`);
+            }
+
+            return true;
+        } catch (error: any) {
+            throw new Error(`Failed to delete template: ${error.message}`);
+        }
+    }
+
+    async createNewTemplate(): Promise<string | undefined> {
+        // Prompt for template name
+        const name = await vscode.window.showInputBox({
+            prompt: 'Enter template name',
+            placeHolder: 'my-custom-template',
+            validateInput: (value) => {
+                if (!value || !value.trim()) {
+                    return 'Template name cannot be empty';
+                }
+                if (!/^[a-zA-Z0-9_-]+$/.test(value)) {
+                    return 'Template name can only contain letters, numbers, hyphens, and underscores';
+                }
+                return null;
+            }
+        });
+
+        if (!name) {
+            return undefined;
+        }
+
+        // Prompt for description
+        const description = await vscode.window.showInputBox({
+            prompt: 'Enter template description (optional)',
+            placeHolder: 'My custom template for...'
+        });
+
+        // Provide a default template content
+        const defaultContent = `---
+title: "{{ title }}"
+date: "{{ date }}"
+tags: {{ tags | tojson }}
+project: "{{ project }}"
+type: "{{ type }}"
+source_id: "{{ source_id }}"
+---
+
+## Summary
+
+{{ summary }}
+
+{% if key_points %}
+## Key Points
+
+{% for point in key_points %}
+- {{ point }}
+{% endfor %}
+{% endif %}
+
+---
+
+*Generated by AI Reiner at {{ timestamp }}*
+`;
+
+        // Create a new untitled file with the template content
+        const doc = await vscode.workspace.openTextDocument({
+            language: 'jinja2',
+            content: defaultContent
+        });
+
+        await vscode.window.showTextDocument(doc);
+
+        // Store metadata for saving later
+        return name;
+    }
+}
+
+/**
+ * Template QuickPick provider for template selection
+ */
+export class TemplateQuickPick {
+    static async showTemplate(
+        templates: TemplateItem[],
+        placeHolder: string = 'Select a template'
+    ): Promise<TemplateItem | undefined> {
+        const items = templates.map(t => ({
+            label: t.name,
+            description: t.description,
+            detail: t.type === 'built-in' ? '$(lock) Built-in' : '$(pencil) Custom',
+            template: t
+        }));
+
+        const selected = await vscode.window.showQuickPick(items, {
+            placeHolder,
+            matchOnDescription: true,
+            matchOnDetail: true
+        });
+
+        return selected?.template;
+    }
+}
+
+/**
+ * Jinja2 Language Configuration (basic syntax highlighting)
+ * Note: Full Jinja2 support would require a separate extension
+ */
+export function registerJinja2Language(): vscode.Disposable {
+    // Register a simple language configuration for better editing experience
+    return vscode.languages.registerLanguageConfiguration('jinja2', {
+        comments: {
+            lineComment: '{#',
+            blockComment: ['{#', '#}']
+        },
+        brackets: [
+            ['{%', '%}'],
+            ['{{', '}}'],
+            ['{#', '#}']
+        ],
+        autoClosingPairs: [
+            { open: '{%', close: '%}' },
+            { open: '{{', close: '}}' },
+            { open: '{#', close: '#}' },
+            { open: '(', close: ')' },
+            { open: '[', close: ']' },
+            { open: '{', close: '}' },
+            { open: '"', close: '"' },
+            { open: "'", close: "'" }
+        ],
+        surroundingPairs: [
+            { open: '{%', close: '%}' },
+            { open: '{{', close: '}}' },
+            { open: '(', close: ')' },
+            { open: '[', close: ']' },
+            { open: '{', close: '}' },
+            { open: '"', close: '"' },
+            { open: "'", close: "'" }
+        ]
+    });
+}

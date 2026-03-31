@@ -1,0 +1,72 @@
+# AI Reiner Conda 环境配置
+#
+# 使用方法：
+#   1. 创建环境: conda env create -f environment.yml
+#   2. 激活环境: conda activate ai-reiner
+#   3. 更新环境: conda env update -f environment.yml
+#   4. 导出环境: conda env export --no-builds | grep -v "^prefix: " > environment.yml
+
+name: ai-reiner
+
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  # Python 基础
+  - python=3.11
+  - pip
+
+  # 系统依赖
+  - git
+  - curl
+
+  # 开发工具
+  - pytest>=7.4.0
+  - pytest-cov>=4.1.0
+  - pytest-asyncio>=0.21.0
+  - black>=23.0.0
+  - ruff>=0.1.0
+  - mypy>=1.7.0
+
+  # pip 包（通过 pip 安装）
+  - pip:
+    # Web 框架
+    - fastapi>=0.104.0
+    - uvicorn[standard]>=0.24.0
+    - python-multipart>=0.0.6
+
+    # LLM SDK
+    - anthropic>=0.18.0
+    - openai>=1.0.0
+
+    # 模板引擎
+    - jinja2>=3.1.0
+
+    # 数据验证
+    - pydantic>=2.5.0
+    - pydantic-settings>=2.1.0
+
+    # 配置管理
+    - python-dotenv>=1.0.0
+    - pyyaml>=6.0.0
+
+    # 数据库
+    - sqlalchemy>=2.0.0
+    - aiofiles>=23.0.0
+
+    # CLI 工具
+    - click>=8.1.0
+    - typer>=0.9.0
+
+    # HTTP 客户端
+    - httpx>=0.25.0
+
+    # 密钥管理（可选）
+    - keyring>=24.0.0
+
+    # 类型检查
+    - types-pyyaml>=6.0.0
+
+    # 代码质量
+    - pre-commit>=3.5.0

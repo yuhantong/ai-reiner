@@ -1,0 +1,45 @@
+{
+  "comments": {
+    "lineComment": "{#",
+    "blockComment": ["{#", "#}"]
+  },
+  "brackets": [
+    ["{%", "%}"],
+    ["{{", "}}"],
+    ["{#", "#}"],
+    ["(", ")"],
+    ["[", "]"],
+    ["{", "}"]
+  ],
+  "autoClosingPairs": [
+    { "open": "{%", "close": "%}" },
+    { "open": "{{", "close": "}}" },
+    { "open": "{#", "close": "#}" },
+    { "open": "(", "close": ")" },
+    { "open": "[", "close": "]" },
+    { "open": "{", "close": "}" },
+    { "open": "\"", "close": "\"" },
+    { "open": "'", "close": "'" }
+  ],
+  "surroundingPairs": [
+    { "open": "{%", "close": "%}" },
+    { "open": "{{", "close": "}}" },
+    { "open": "{#", "close": "#}" },
+    { "open": "(", "close": ")" },
+    { "open": "[", "close": "]" },
+    { "open": "{", "close": "}" },
+    { "open": "\"", "close": "\"" },
+    { "open": "'", "close": "'" }
+  ],
+  "folding": {
+    "markers": {
+      "start": "^\\s*{#\\s*region\\b.*#}",
+      "end": "^\\s*{#\\s*endregion\\b.*#}"
+    }
+  },
+  "wordPattern": "(\\w+)|({[^}]+})",
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*({%\\s*(if|for|block|macro|filter)\\b)",
+    "decreaseIndentPattern": "^\\s*({%\\s*(end(if|for|block|macro|filter)|else|elif)\\b)"
+  }
+}

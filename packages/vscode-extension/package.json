@@ -1,0 +1,287 @@
+{
+  "name": "ai-reiner",
+  "displayName": "AI Reiner",
+  "description": "Capture AI conversations and refine them into structured Markdown documents",
+  "version": "0.6.0",
+  "publisher": "your-publisher-name",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "llm",
+    "documentation",
+    "markdown",
+    "conversation",
+    "knowledge management"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "icon": "resources/icon.svg",
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiReiner.captureSelection",
+        "title": "Capture Selection",
+        "category": "AI Reiner",
+        "icon": "$(save)"
+      },
+      {
+        "command": "aiReiner.captureFromClipboard",
+        "title": "Capture from Clipboard",
+        "category": "AI Reiner",
+        "icon": "$(clippy)"
+      },
+      {
+        "command": "aiReiner.captureWithOptions",
+        "title": "Capture with Options...",
+        "category": "AI Reiner"
+      },
+      {
+        "command": "aiReiner.configure",
+        "title": "Configure Server",
+        "category": "AI Reiner",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "aiReiner.refreshHistory",
+        "title": "Refresh",
+        "category": "AI Reiner",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "aiReiner.refineCapture",
+        "title": "Refine Document",
+        "category": "AI Reiner"
+      },
+      {
+        "command": "aiReiner.deleteCapture",
+        "title": "Delete",
+        "category": "AI Reiner"
+      },
+      {
+        "command": "aiReiner.copyCaptureId",
+        "title": "Copy ID",
+        "category": "AI Reiner"
+      },
+      {
+        "command": "aiReiner.openCaptureDocument",
+        "title": "Open Document",
+        "category": "AI Reiner"
+      },
+      {
+        "command": "aiReiner.listTemplates",
+        "title": "List Templates",
+        "category": "AI Reiner",
+        "icon": "$(file-list)"
+      },
+      {
+        "command": "aiReiner.editTemplate",
+        "title": "Edit Template",
+        "category": "AI Reiner"
+      },
+      {
+        "command": "aiReiner.newTemplate",
+        "title": "New Template",
+        "category": "AI Reiner",
+        "icon": "$(add)"
+      },
+      {
+        "command": "aiReiner.deleteTemplate",
+        "title": "Delete Template",
+        "category": "AI Reiner"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "aiReiner.captureSelection",
+          "when": "editorHasSelection",
+          "group": "ai-reiner"
+        },
+        {
+          "command": "aiReiner.captureWithOptions",
+          "when": "editorHasSelection",
+          "group": "ai-reiner"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "aiReiner.captureSelection",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "aiReiner.captureFromClipboard"
+        },
+        {
+          "command": "aiReiner.captureWithOptions"
+        },
+        {
+          "command": "aiReiner.configure"
+        },
+        {
+          "command": "aiReiner.refineCapture"
+        },
+        {
+          "command": "aiReiner.listTemplates"
+        },
+        {
+          "command": "aiReiner.editTemplate"
+        },
+        {
+          "command": "aiReiner.newTemplate"
+        },
+        {
+          "command": "aiReiner.deleteTemplate"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "aiReiner.refreshHistory",
+          "when": "view == aiReinerHistory",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "aiReiner.refineCapture",
+          "when": "view == aiReinerHistory",
+          "group": "inline@1"
+        },
+        {
+          "command": "aiReiner.openCaptureDocument",
+          "when": "view == aiReinerHistory",
+          "group": "inline@2"
+        },
+        {
+          "command": "aiReiner.copyCaptureId",
+          "when": "view == aiReinerHistory"
+        },
+        {
+          "command": "aiReiner.deleteCapture",
+          "when": "view == aiReinerHistory"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "aiReiner.captureSelection",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorHasSelection"
+      },
+      {
+        "command": "aiReiner.captureFromClipboard",
+        "key": "ctrl+alt+shift+r",
+        "mac": "cmd+alt+shift+r"
+      },
+      {
+        "command": "aiReiner.captureWithOptions",
+        "key": "ctrl+alt+o",
+        "mac": "cmd+alt+o",
+        "when": "editorHasSelection"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aiReinerContainer",
+          "title": "AI Reiner",
+          "icon": "resources/history.svg"
+        }
+      ]
+    },
+    "views": {
+      "aiReinerContainer": [
+        {
+          "id": "aiReinerHistory",
+          "name": "Capture History"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Reiner",
+      "properties": {
+        "aiReiner.serverUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:7654",
+          "description": "URL of the AI Reiner server"
+        },
+        "aiReiner.autoDetectDocumentType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically detect document type from content"
+        },
+        "aiReiner.defaultDocumentType": {
+          "type": "string",
+          "enum": ["research", "design", "issue"],
+          "default": "research",
+          "description": "Default document type when auto-detection is disabled"
+        },
+        "aiReiner.maxRetries": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Maximum number of retry attempts for server requests"
+        },
+        "aiReiner.retryDelay": {
+          "type": "number",
+          "default": 1000,
+          "minimum": 100,
+          "maximum": 10000,
+          "description": "Delay between retry attempts in milliseconds"
+        },
+        "aiReiner.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show server status in status bar"
+        }
+      }
+    },
+    "languages": [
+      {
+        "id": "jinja2",
+        "aliases": ["Jinja2", "jinja2"],
+        "extensions": [".md.j2", ".j2", ".jinja2"],
+        "configuration": "./language_configuration.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^25.5.0",
+    "@types/node-fetch": "^2.6.13",
+    "@types/vscode": "^1.110.0",
+    "@types/ws": "^8.5.13",
+    "@vscode/test-electron": "^2.5.2",
+    "glob": "^13.0.6",
+    "mocha": "^11.7.5",
+    "node-fetch": "^2.7.0",
+    "typescript": "^5.9.3",
+    "ws": "^8.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/ai-reiner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/ai-reiner/issues"
+  },
+  "homepage": "https://github.com/your-username/ai-reiner#readme",
+  "license": "MIT"
+}

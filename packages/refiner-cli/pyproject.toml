@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-reiner"
+version = "1.0.0"
+description = "AI conversation refiner CLI tool"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "ISC"}
+authors = [
+    {name = "AI Reiner Team"}
+]
+keywords = ["ai", "llm", "documentation", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: ISC License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+    "click>=8.1.0",
+    "requests>=2.31.0",
+    "pyyaml>=6.0",
+    "rich>=13.0.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+    "mypy>=1.5.0",
+]
+
+[project.scripts]
+ai-reiner = "ai_reiner.cli:main"
+reiner = "ai_reiner.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-repo/ai-reiner"
+Documentation = "https://github.com/your-repo/ai-reiner/docs"
+Repository = "https://github.com/your-repo/ai-reiner"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"ai_reiner" = ["templates/*.j2"]
+
+[tool.black]
+line-length = 100
+target-version = ["py38", "py39", "py310", "py311"]
+
+[tool.mypy]
+python_version = "3.8"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
